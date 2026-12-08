@@ -7,6 +7,9 @@ if (fs.existsSync(siteDir)) {
 }
 fs.mkdirSync(siteDir, { recursive: true });
 
+// Ensure GitHub Pages serves everything (including node_modules/ or dot-paths if any)
+fs.writeFileSync(path.join(siteDir, '.nojekyll'), '');
+
 // Copy static project files and folders if they exist
 ['index.html', 'css', 'js', 'assets'].forEach(item => {
   if (fs.existsSync(item)) {
@@ -14,11 +17,11 @@ fs.mkdirSync(siteDir, { recursive: true });
   }
 });
 
-// Copy Three.js modules required by importmap
-const threeBuildSrc = path.resolve('node_modules/three/build/three.module.js');
+// Copy all Three.js build files (three.module.js requires three.core.js)
+const threeBuildSrc = path.resolve('node_modules/three/build');
 const threeBuildDest = path.join(siteDir, 'node_modules/three/build');
 fs.mkdirSync(threeBuildDest, { recursive: true });
-fs.copyFileSync(threeBuildSrc, path.join(threeBuildDest, 'three.module.js'));
+fs.cpSync(threeBuildSrc, threeBuildDest, { recursive: true });
 
 const threeJsmSrc = path.resolve('node_modules/three/examples/jsm');
 const threeJsmDest = path.join(siteDir, 'node_modules/three/examples/jsm');
